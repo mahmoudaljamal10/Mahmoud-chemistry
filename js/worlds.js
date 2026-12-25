@@ -129,7 +129,7 @@ function step() { flow = 0; const p = pipe, gap = p.goal - p.cur; p.cur += Math.
 
 // ---------- building ----------
 function buildWorld(force) {
-  const box = $('#bg'), room = $('.page').dataset.room, w = box.clientWidth, h = box.clientHeight; if (!w || !h) return;
+  const box = $('#bg'), room = $('.page').dataset.room, w = box.clientWidth, h = box.clientHeight; if (!room || !w || !h) return;   // no room yet: the page is still loading
   if (force || built.room !== room || built.w !== w || h > built.h || h < built.h - 900) { const tall = Math.ceil(h / 400) * 400; if (built.room !== room) pipe = null; built = { room, w, h: tall }; marks = []; $('#scenery').innerHTML = `<svg width="${w}" height="${tall}">${WORLD[room](w, tall, dice(room))}</svg>`; $('#movers').innerHTML = movers(room, w, tall); }
   drawPipe(w, h); box.dataset.ready = room;
 }

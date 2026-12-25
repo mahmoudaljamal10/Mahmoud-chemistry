@@ -8,7 +8,7 @@ const drifters = () => [[0, 5, 0], [3, 24, 0], [2, 44, 0], [4, 63, 0], [1, 82, 0
 
 // Wallpaper and molecules change with the route. Titles are dressed whenever a page (or a game, on each move) is redrawn.
 function enterRoom(a) {
-  const room = { course: 'courses', lesson: 'courses', game: 'games' }[a] || (WORLD[a] ? a : 'home');
+  const room = { course: 'courses', lesson: 'courses', words: 'courses', teach: 'courses', game: 'games' }[a] || (WORLD[a] ? a : 'home');
   $('.page').dataset.room = room; rebuild();
 }
 function dress() {
@@ -19,8 +19,8 @@ function dress() {
   const hero = $('.hero', main); if (hero) { hero.classList.add('dressed'); hero.insertAdjacentHTML('afterbegin', wallpaper('home', hero)); }
   const t = $('.title', main); if (!t || b === 'facts') return;
   const id = b || a, own = [...GAMES, ...LABS].find(x => x[0] === id && (a === 'game' || a === 'lab')), c = (a === 'course' || a === 'lesson' || a === 'homework') && COURSES.find(c => c.id === b);
-  const [pic, col] = own ? [ART[id], own[3]] : c ? [ART[c.id], c.color] : { courses: [ART.atoms, '#8a1258'], games: [ART.hunt, '#1787d1'], lab: [ART.experiment, '#1787d1'], elements: [ART.table, '#3d0a2b'], life: [ART[b] || ART.life, '#8ed0f7'], class: [ART.class, '#8ed0f7'], teacher: [ART.teacher, '#ffd21f'], homework: b === 'review' ? [ART.review, '#d9a6ee'] : [ART.homework, '#ffd21f'], progress: [ART.progress, '#8ed0f7'] }[a] || [ART.atoms, '#8a1258'];
-  t.classList.add('deco'); t.insertAdjacentHTML('afterbegin', wallpaper(room, t)); t.insertAdjacentHTML('beforeend', `${drip()}<div class="poster ${c || pic === ART.atoms || pic === ART.table ? 'sq' : ''}" style="--p:${col}" aria-hidden="true">${pic}</div>`);
+  const [pic, col] = own ? [ART[id], own[3]] : c ? [ART[c.id], c.color] : { courses: [ART.atoms, '#8a1258'], words: [ART.start, '#8a1258'], teach: [TEACH.art(), '#ffd21f'], games: [ART.hunt, '#1787d1'], lab: [ART.experiment, '#1787d1'], elements: [ART.table, '#3d0a2b'], life: [ART[b] || ART.life, '#8ed0f7'], class: [ART.class, '#8ed0f7'], teacher: [ART.teacher, '#ffd21f'], homework: b === 'review' ? [ART.review, '#d9a6ee'] : [ART.homework, '#ffd21f'], progress: [ART.progress, '#8ed0f7'] }[a] || [ART.atoms, '#8a1258'];
+  t.classList.add('deco'); t.insertAdjacentHTML('afterbegin', wallpaper(room, t)); t.insertAdjacentHTML('beforeend', `${drip()}<div class="poster ${c || a === 'teach' || pic === ART.start || pic === ART.atoms || pic === ART.table ? 'sq' : ''}" style="--p:${col}" aria-hidden="true">${pic}</div>`);
 }
 new MutationObserver(dress).observe(main, { childList: true });
 // Molecules lean gently away from the pointer.

@@ -1,11 +1,11 @@
-// Homework and tasks: three tasks a day with a streak, six marked homework sheets, a daily review, and the learner's own list.
+// Homework and tasks: three tasks a day with a streak, seven marked homework sheets, a daily review, and the learner's own list.
 // Text pairs are [English, Arabic]. {…} keeps a formula or number left-to-right.
 
 // ---------- daily tasks ----------
 // k: prefix of the things that count, n: how many are needed, max: how many exist
 const TASKS = [
   { k: 'v', n: 5, max: () => 1e9, to: () => 'homework-review', art: 'review', c: '#d9a6ee', t: ['Answer five review questions', 'أجب عن خمسة أسئلة مراجعة'] },
-  { k: 'l', n: 1, max: () => 24, to: () => { const x = nextLesson(); return x ? `lesson-${x[0].id}-${x[1]}` : 'courses'; }, art: 'atoms', c: '#8a1258', t: ['Finish one lesson', 'أكمل درسًا واحدًا'] },
+  { k: 'l', n: 1, max: () => COURSES.reduce((n, c) => n + c.lessons.length, 0), to: () => { const x = nextLesson(); return x ? `lesson-${x[0].id}-${x[1]}` : 'courses'; }, art: 'atoms', c: '#8a1258', t: ['Play one lesson', 'العب درسًا واحدًا'] },
   { k: 'b', n: 2, max: () => EQUATIONS.length, to: () => 'game-balance', art: 'balance', c: '#ffd21f', t: ['Balance two equations', 'وازن معادلتين'] },
   { k: 'i', n: 2, max: () => IONS.length, to: () => 'game-ions', art: 'ions', c: '#8a1258', t: ['Build two compounds in Ion match', 'ابنِ مركبين في مطابقة الأيونات'] },
   { k: 'a', n: 2, max: () => ATOMS.length, to: () => 'game-atom', art: 'atom', c: '#f7a8c4', t: ['Build two atoms', 'ابنِ ذرتين'] },
@@ -20,8 +20,13 @@ const isoDay = (back = 0) => { const d = new Date(); d.setDate(d.getDate() - bac
 // hash() alone keeps similar words in order, so stir it before using it to shuffle.
 const stir = s => { let h = hash(s); h = Math.imul(h ^ h >>> 16, 0x45d9f3b); h = Math.imul(h ^ h >>> 16, 0x45d9f3b); return (h ^ h >>> 16) >>> 0; };
 const shuffle = (list, seed) => list.map((x, i) => [stir(seed + '/' + i), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
-const pickTasks = d => [TASKS[0], ...shuffle(TASKS.slice(1), d).filter(t => t.max() - doneCount(t.k + '-') >= t.n).slice(0, 2)];
-const pickReview = d => shuffle(COURSES, d).slice(0, 5).map(c => { const all = c.lessons.flatMap(l => l.q); return { c, q: all[stir(d + c.id) % all.length] }; });
+// A newcomer always gets a lesson as one of the three.
+const pickTasks = d => { const open = shuffle(TASKS.slice(1), d).filter(t => t.max() - doneCount(t.k + '-') >= t.n), l = open.find(t => t.k === 'l'); return doneCount('l-') < 7 ? [l, TASKS[0], open.find(t => t !== l)] : [TASKS[0], ...open.slice(0, 2)]; };
+// The review only asks about lessons already finished, topped up from Start here, so a beginner never meets something new in it.
+function pickReview(d) {
+  if (S.rv?.d !== d) { const all = COURSES.flatMap(c => c.lessons.flatMap((l, i) => l.q.map((_, j) => ({ r: [c.id, i, j], ok: S.done[`l-${c.id}-${i + 1}`] })))), done = all.filter(x => x.ok), pool = done.length >= 5 ? done : [...done, ...all.filter(x => !x.ok && x.r[0] === 'start')]; S.rv = { d, list: shuffle(pool.map(x => x.r), d).slice(0, 5) }; save(); }
+  return S.rv.list.map(([id, i, j]) => { const c = COURSES.find(c => c.id === id); return { c, q: c.lessons[i].q[j] }; });
+}
 // Today's list is chosen once a day. It only offers things that are not finished yet; the review is always there.
 function daily() {
   const d = isoDay();
@@ -45,6 +50,12 @@ const taskCards = () => daily().map(t => `<a class="job ${t.ok ? 'ok' : ''}" hre
 // ---------- homework sheets ----------
 // c = choose (first option is right), n = number [answer, tolerance, unit], f = formula. lab = practical part, counted by prefix.
 const HOMEWORK = [
+  { id: 'start', lab: { k: 'o', n: 3, to: 'life-kitchen', t: ['Find three things in Chemistry in life.', 'اكتشف ثلاثة أشياء في الكيمياء في الحياة.'] }, q: [
+    ['c', ['Which of these is **not** matter?', 'أي هذه **ليست** مادة؟'], [['Music', 'الموسيقى'], ['Air', 'الهواء'], ['A stone', 'الحجر'], ['Milk', 'الحليب']], ['Music has no weight and takes up no space.', 'لا وزن للموسيقى ولا تشغل مكانًا.']],
+    ['c', ['Steam from a kettle is water in which form?', 'البخار الخارج من الغلاية ماء في أي حالة؟'], [['Gas', 'غاز'], ['Solid', 'صلب'], ['Liquid', 'سائل']], ['Its tiny pieces fly far apart.', 'قطعه الصغيرة متباعدة وتطير في كل اتجاه.']],
+    ['n', ['How many hydrogen atoms are in one {CH4} molecule?', 'كم ذرة هيدروجين في جزيء {CH4} واحد؟'], [4, 0], ['The small 4 comes just after H, so it counts hydrogen.', 'الرقم الصغير 4 يأتي بعد {H} مباشرة، فهو يعدّ الهيدروجين.']],
+    ['n', ['How many oxygen atoms are in {2H2O}?', 'كم ذرة أكسجين في {2H2O}؟'], [2, 0], ['Two molecules, with one oxygen atom in each.', 'جزيئان، وفي كل منهما ذرة أكسجين واحدة.']],
+    ['c', ['Which one makes something **new**?', 'أي هذه ينتج شيئًا **جديدًا**؟'], [['A candle burning', 'احتراق شمعة'], ['Ice melting', 'انصهار الجليد'], ['Cutting an apple in half', 'قطع تفاحة إلى نصفين']], ['Burning turns the wax into new gases.', 'يحوّل الاحتراق الشمع إلى غازات جديدة.']]] },
   { id: 'atoms', lab: { k: 'a', n: 3, to: 'game-atom', t: ['Build three atoms in Atom builder.', 'ابنِ ثلاث ذرات في باني الذرات.'] }, q: [
     ['n', ['An atom has 17 protons and 18 neutrons. What is its mass number?', 'ذرة فيها 17 بروتونًا و18 نيوترونًا. ما عددها الكتلي؟'], [35, 0], ['Mass number = protons + neutrons = 17 + 18 = 35.', 'العدد الكتلي = البروتونات + النيوترونات، أي {17 + 18 = 35}.']],
     ['n', ['Aluminium has 13 protons. How many neutrons are in aluminium-27?', 'في الألمنيوم 13 بروتونًا. كم نيوترونًا في ألمنيوم-27؟'], [14, 0], ['27 − 13 = 14 neutrons.', '{27 − 13 = 14} نيوترونًا.']],
@@ -128,7 +139,7 @@ function hwSheet(h) {
     const marks = h.q.map((q, i) => hwRight(q, s.a[i])), score = marks.filter(Boolean).length;
     $('#sh').innerHTML = `${s.in ? `<div class="grade ${score >= 3 ? 'pass' : ''}" role="status"><b>${ltr(`${score}/5`)}</b><div>${stars(score)}<p>${score === 5 ? L('Full marks. Excellent work!', 'علامة كاملة. عمل ممتاز!') : score >= 3 ? L('Good work. Read the notes in red, then try for 5.', 'عمل جيد. اقرأ الملاحظات بالأحمر ثم حاول الوصول إلى 5.') : L('Not there yet. Read the notes, then try again.', 'لم تصل بعد. اقرأ الملاحظات ثم حاول مرة أخرى.')}</p></div></div>` : ''}${h.q.map((q, i) => qField(qSheet(q), i, s.a[i], s.in, marks[i])).join('')}<div class="row handin">${s.in ? `<button type="button" id="again">${score === 5 ? L('Do it again', 'أعد الحل') : L('Try again', 'حاول مرة أخرى')}</button><a class="btn w" href="#homework">${L('Back to homework', 'عودة إلى الواجبات')}</a>` : `<button>${L('Hand in', 'سلّم الواجب')}</button><span id="hm" role="status"></span>`}</div>`;
     const p = Math.min(h.lab.n, doneCount(h.lab.k + '-')), ok = p >= h.lab.n;
-    $('#side').innerHTML = `${buddy(s.in ? (score >= 3 ? 'happy' : 'oops') : 'think', s.in ? (score >= 3 ? L('I knew you could do it!', 'كنت أعرف أنك تستطيع!') : L('Let’s look at it again together.', 'لنراجعه معًا مرة أخرى.')) : L('Take your time. Your answers are saved as you go.', 'خذ وقتك. تُحفظ إجاباتك أولًا بأول.'))}<div class="task ${ok ? 'ok' : ''}"><small>${ok ? L('Practical done', 'أُنجز الجزء العملي') : L('Practical, 10 XP', 'الجزء العملي، 10 نقاط')}</small><p>${T(h.lab.t)}</p><p style="margin-top:8px!important">${L(`${p} of ${h.lab.n}`, `${p} من ${h.lab.n}`)}</p></div><div class="row"><a class="btn" href="#${h.lab.to}">${L('Open the practical', 'افتح الجزء العملي')}</a><a class="btn w" href="#course-${h.id}">${L('Read the lessons', 'اقرأ الدروس')}</a></div>`;
+    $('#side').innerHTML = `${buddy(s.in ? (score >= 3 ? 'happy' : 'oops') : 'think', s.in ? (score >= 3 ? L('I knew you could do it!', 'كنت أعرف أنك تستطيع!') : L('Let’s look at it again together.', 'لنراجعه معًا مرة أخرى.')) : L('Take your time. Your answers are saved as you go.', 'خذ وقتك. تُحفظ إجاباتك أولًا بأول.'))}<div class="task ${ok ? 'ok' : ''}"><small>${ok ? L('Practical done', 'أُنجز الجزء العملي') : L('Practical, 10 XP', 'الجزء العملي، 10 نقاط')}</small><p>${T(h.lab.t)}</p><p style="margin-top:8px!important">${L(`${p} of ${h.lab.n}`, `${p} من ${h.lab.n}`)}</p></div><div class="row"><a class="btn" href="#${h.lab.to}">${L('Open the practical', 'افتح الجزء العملي')}</a><a class="btn w" href="#course-${h.id}">${L('Play the lessons', 'العب الدروس')}</a></div>`;
     qWire(s);
     if ($('#again')) $('#again').onclick = () => { s.a = []; s.in = false; save(); draw(); scrollTo(0, 0); $('#sh input,#sh button').focus({ preventScroll: true }); };
   };
@@ -142,10 +153,10 @@ function hwSheet(h) {
   draw();
 }
 
-// Five questions from the lessons, new every day.
+// Five questions, new every day.
 function hwReview() {
   const d = isoDay(), five = pickReview(d);
-  main.innerHTML = `<section class="title" style="--c:#7a2a86"><a class="back" href="#homework">${L('← Homework and tasks', '→ الواجبات والمهام')}</a><h1>${L('Today’s review', 'مراجعة اليوم')}</h1><p>${L('Five questions from the lessons. They change every day.', 'خمسة أسئلة من الدروس، تتغير كل يوم.')}</p></section><section class="band"><div class="wrap"><div class="quiz" id="rv"></div><div class="row" id="re"></div></div></section>`;
+  main.innerHTML = `<section class="title" style="--c:#7a2a86"><a class="back" href="#homework">${L('← Homework and tasks', '→ الواجبات والمهام')}</a><h1>${L('Today’s review', 'مراجعة اليوم')}</h1><p>${L('Five questions about what you have learned so far. They change every day.', 'خمسة أسئلة عمّا تعلمته حتى الآن، تتغير كل يوم.')}</p></section><section class="band"><div class="wrap"><div class="quiz" id="rv"></div><div class="row" id="re"></div></div></section>`;
   if (G.rev?.d !== d) G.rev = { d, pick: five.map((_, i) => S.done[`v-${d}-${i}`] ? 0 : null) };
   const draw = () => {
     $('#rv').innerHTML = five.map(({ c, q: [q, o, why] }, i) => { const p = G.rev.pick[i], order = shuffle(o.map((_, k) => k), d + 'q' + i); return `<fieldset class="revq"><legend><small>${c.name}</small>${rich(q)}</legend>${order.map(k => `<button class="opt ${p === k ? (k ? 'no' : 'yes') : ''}" data-q="${i}" data-k="${k}" ${p === 0 ? 'disabled style="opacity:1"' : ''}><span>${opt(o[k])}</span></button>`).join('')}<p role="status" class="${p === 0 ? 'good' : 'bad'}">${p == null ? '' : p === 0 ? `${L('Correct.', 'صحيح.')} ${rich(why)}` : L('Not that one. Try again.', 'ليست هذه. حاول مرة أخرى.')}</p></fieldset>`; }).join('');

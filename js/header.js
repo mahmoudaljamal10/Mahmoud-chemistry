@@ -4,7 +4,7 @@ const share = (n, all) => all ? Math.min(1, n / all) : 0, done = (...p) => p.red
 const RACK = {
   courses: ['#ffd21f', () => share(done('l-'), COURSES.reduce((n, c) => n + c.lessons.length, 0))],
   games: ['#4db2f7', () => share(done('b-', 'i-', 'a-'), 40)],
-  lab: ['#ff7ab5', () => share(done('x-', 'u-', 'r-', 't-', 'f-', 'k-'), EXPERIMENTS.length + TOOLS.length + REACTIONS.length + 1 + FLAMES.length + FACTS.length)],
+  lab: ['#ff7ab5', () => share(done('p-', 'x-', 'u-', 'r-', 't-', 'f-', 'k-'), BENCH.LAB.length + EXPERIMENTS.length + TOOLS.length + REACTIONS.length + 1 + FLAMES.length + FACTS.length)],
   life: ['#7ed957', () => share(done('o-'), 25)],
   homework: ['#c39bfa', () => share(done('w-'), HOMEWORK.length)],
   class: ['#ff8a3d', () => share((S.cls || []).filter(x => x.in).length, (S.cls || []).length)],
