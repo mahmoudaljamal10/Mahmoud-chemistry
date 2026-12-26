@@ -119,7 +119,7 @@ STATION.tools = function () {
     const [face, words] = t.say(s), win = ok && t.win?.(s), talk = bust(win ? 'happy' : face) + `<p class="bubble">${win || words}</p>`;
     if (talk !== said || !$('#tsay').innerHTML) $('#tsay').innerHTML = said = talk;   // speak only when the words change
     $('#task').className = 'task' + (S.done[key] ? ' ok' : ''); $('#tstate').textContent = S.done[key] ? L('Task done', 'أُنجزت المهمة') : L('Your task, 15 XP', 'مهمتك، 15 نقطة');
-    $$('[data-tool]').forEach(b => b.classList.toggle('got', !!S.done['u-' + b.dataset.tool]));
+    $$('[data-tool]').forEach(b => b.classList.toggle('got', !!S.done['u-' + b.dataset.tool])); METHOD.tick();
   };
   const controls = () => {
     const t = tool(), s = st(); $('#ctl').innerHTML = t.ctl(s);

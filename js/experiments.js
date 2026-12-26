@@ -210,6 +210,7 @@ STATION.experiment = function () {
     $$('[data-ans]').forEach(b => b.onclick = () => { g.ans = +b.dataset.ans; if (g.ans === 0) award('x-' + x.id, 30, L('Experiment complete.', 'أكملت التجربة.')); draw(); });
     if ($('#nx')) $('#nx').onclick = () => { load((g.i + 1) % EXPERIMENTS.length); draw(); $('#xs').scrollIntoView({ block: 'nearest' }); };
     if ($('#ag')) $('#ag').onclick = () => { load(g.i); draw(); };
+    METHOD.experiment(x, g.n, over);
   };
   const top = () => {
     $('#who').innerHTML = STUDENTS.map((s, i) => `<button class="w face" data-who="${i}" aria-pressed="${i === S.who}">${bust('happy', i)}<span>${T(s.name)}</span></button>`).join('');
