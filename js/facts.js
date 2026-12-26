@@ -108,7 +108,7 @@ const jars = () => { const jar = (x, c, body, n) => `<g transform="translate(${x
 
 STATION.facts = function () {
   G.fact ??= { i: firstOpen(FACTS, 'k-'), ans: null };
-  main.innerHTML = `<div class="factscene" id="fs">${wallpaper('facts')}${drifters()}<div class="beams"></div>${jars()}${labTop('facts')}<section class="band"><div class="wrap"><div class="lab2 factgrid"><article class="claim" id="fc"></article><div class="machine"><div class="stage room" id="fr"></div><div id="fq"></div></div></div><h2 class="gh">${L('Pick a claim', 'اختر عبارة')}</h2><div class="gallery" id="fp"></div></div></section></div>`;
+  main.innerHTML = `<div class="factscene" id="fs">${wallpaper()}${drifters()}<div class="beams"></div>${jars()}${labTop('facts')}<section class="band"><div class="wrap"><div class="lab2 factgrid"><article class="claim" id="fc"></article><div class="machine"><div class="stage room" id="fr"></div><div id="fq"></div></div></div><h2 class="gh">${L('Pick a claim', 'اختر عبارة')}</h2><div class="gallery" id="fp"></div></div></section></div>`;
   const load = i => { G.fact = { i, ans: null }; draw(); $('#fc h2').focus({ preventScroll: true }); $('#fc').scrollIntoView({ block: 'nearest' }); };
   const draw = () => {
     const g = G.fact, [claim, truth, why] = FACTS[g.i], open = g.ans == null, ok = g.ans === truth, a = open ? 0 : truth ? -58 : 58, face = open ? 'think' : ok ? 'happy' : 'oops';

@@ -5,10 +5,10 @@ const RACK = {
   courses: ['#ffd21f', () => share(done('l-'), COURSES.reduce((n, c) => n + c.lessons.length, 0))],
   games: ['#4db2f7', () => share(done('b-', 'i-', 'a-'), 40)],
   lab: ['#ff7ab5', () => share(done('p-', 'x-', 'u-', 'r-', 't-', 'f-', 'k-'), BENCH.LAB.length + EXPERIMENTS.length + TOOLS.length + REACTIONS.length + 1 + FLAMES.length + FACTS.length)],
-  life: ['#7ed957', () => share(done('o-'), 25)],
+  life: ['#7ed957', () => share(done('o-', 'z-'), 24 + MAGIC.SPELL.length)],
   homework: ['#c39bfa', () => share(done('w-'), HOMEWORK.length)],
   class: ['#ff8a3d', () => share((S.cls || []).filter(x => x.in).length, (S.cls || []).length)],
-  elements: ['#36d6b5', () => .7]   // nothing to finish here, so it is simply kept topped up
+  elements: ['#36d6b5', () => share(done('j-'), JARS.QUEST.length)]
 };
 const TUBE = '<svg class="tube" viewBox="0 0 34 52" aria-hidden="true"><path d="M7 4v34a10 10 0 0 0 20 0V4" fill="#ffffff1c"/><g clip-path="url(#tubein)"><g class="lv"><path d="M-17 0q8.500-4 17 0t17 0 17 0 17 0v60h-68z" fill="var(--c)"/><circle class="b" cx="13" cy="24" r="2.500"/><circle class="b" cx="20" cy="26" r="1.800"/><circle class="b" cx="16" cy="22" r="1.400"/></g></g><path d="M7 4v34a10 10 0 0 0 20 0V4M4 4h26" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M12 12v18" stroke="#fff" stroke-opacity=".5" stroke-width="2.500" stroke-linecap="round"/></svg>';
 const head = $('header'), FLASK = '<svg class="lvl" viewBox="0 0 48 56" aria-hidden="true"><circle cx="24" cy="34" r="18" fill="#ffffff1c"/><g clip-path="url(#ballin)"><path class="lv" d="M-24 0q12-5 24 0t24 0 24 0 24 0v50h-96z" fill="#ffd21f"/></g><path d="M18 4v13a18 18 0 1 0 12 0V4M14 4h20" fill="none" stroke="#fff" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/><text x="24" y="42" text-anchor="middle"></text></svg><span class="lt"><b></b><small></small></span>';
